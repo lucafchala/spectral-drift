@@ -113,7 +113,7 @@ The warm‑peak / cool‑trough colors double as the art's default peak/trough m
 
 ## Aviso de lançamento de álbum (fotos)
 
-O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async`, antes do `</body>`). O script pergunta a `fotos.lucafchala.com/api/destaque` e **só desenha algo quando o fotos lança um álbum com "Destaque máximo no site"** marcado: uma faixa azul no topo, "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Até lá, nada aparece.
+O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async`, antes do `</body>`). O script pergunta a `fotos.lucafchala.com/api/destaque` e **só desenha algo quando o fotos lança um álbum com "Destaque máximo no site"** marcado: uma faixa azul no topo, "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
 
 - A faixa vive num shadow root fechado, então o CSS desta página não a afeta e ela não afeta a página. É montada sem `innerHTML` e sem cookie.
 - O × esconde a faixa por 3 dias naquele aparelho (`localStorage`).
