@@ -63,7 +63,7 @@ Activated by a deliberate gesture (typing a keyword, or tapping the title repeat
 
 - A modern browser.
 - (Optional) a static server for local preview — `python3 -m http.server`, `npx serve`, or Live Server.
-- Network access to the CDNs/relays the page uses (p5.js, Google Fonts; and, only if the chat is activated, Gun.js, QRCode, and the Gun.js relay peers).
+- Network access to the CDNs/relays the page uses (p5.js; and, only if the chat is activated, Gun.js, QRCode, and the Gun.js relay peers).
 
 There are **no environment variables, secrets, accounts, or bindings.**
 
@@ -94,7 +94,7 @@ python3 -m http.server 8000        # open http://localhost:8000
 
 `spectral-drift` does **not** use the [shared ecosystem design system](https://github.com/lucafchala/lucafchala.com#design-system). It has its own light UI:
 
-- **Fonts:** *Lora* (title) + *Poppins* (UI) from Google Fonts; *Courier New* for numeric readouts.
+- **Fonts:** *Lora* (title) + *Poppins* (UI), served from `fonts/` (OFL); *Courier New* for numeric readouts.
 - **Palette (CSS variables named `--anthropic-*` in source):** off‑white surface `#faf9f5` / near‑black `#141413`, warm peak `#d97757`, cool trough `#6a9bcc`, with an `#0d0c0b` default canvas background. Sidebar uses translucent white + backdrop blur.
 
 The warm‑peak / cool‑trough colors double as the art's default peak/trough mapping.
