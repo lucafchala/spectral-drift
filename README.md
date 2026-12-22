@@ -46,12 +46,12 @@ Open `index.html`. Use the sidebar to explore (defaults in parentheses):
 | Seed | integer | `12345` | Fixes emitter positions — every seed is a different geometry |
 | Sources | 2–9 | `5` | Number of wave emitters (2–3 = clean bilateral; 8–9 = dense, crystalline) |
 | Frequency | 0.005–0.04 | `0.015` | Spatial frequency of the fringes |
-| Speed | 0.1–3.0 | `1.0` | Propagation speed (set to 0 to freeze the field) |
+| Speed | 0.1–3.0 | `1.0` | Propagation speed (use Pause to freeze the field) |
 | Turbulence | 0–4.0 | `1.2` | Phase distortion (0 = perfect fringes; 3+ = atmospheric chaos) |
 | Turbulence scale | 0.001–0.012 | `0.003` | Spatial scale of the noise field |
 | Resolution | 2–10 px | `4` | Cell size (2 = sharp/slow; 8–10 = intentional pixelation) |
 
-Plus a color picker, pause/resume, and **export PNG**.
+Plus a color picker, pause/resume, and **export PNG**. Changes made while paused show at once. The art stays in view while the controls scroll, and it starts paused when the system asks for reduced motion.
 
 ### The hidden chat (optional)
 
