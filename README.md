@@ -32,7 +32,7 @@ index.html  ──loads──►  p5.js (CDN)            → renders the interfe
 - **`_w.js`** — **runs in the browser**, despite the Worker‑looking filename. It is a self‑invoking script, *not* a Cloudflare Worker (no `export default { fetch }`). It implements the hidden chat entirely client‑side.
 - **No server of its own.** The chat's transport is a Gun.js relay (`_P` in `_w.js`, empty today); message storage is the Gun.js graph (ciphertext only). The room secret is generated client‑side and kept in `localStorage`.
 
-> **Deployment note:** there is **no `wrangler.toml` and no `package.json`** in this repo. It is a pure static site — deploy `index.html`, `_w.js`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages). If you intend the `_w.js` filename to imply a Worker, that wiring does not exist here; treat it as a browser script.
+> **Deployment note:** there is **no `wrangler.toml` and no `package.json`** in this repo. It is a pure static site — deploy `index.html`, `_w.js`, `_headers`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages). If you intend the `_w.js` filename to imply a Worker, that wiring does not exist here; treat it as a browser script.
 
 ---
 
@@ -94,6 +94,7 @@ python3 -m http.server 8000        # open http://localhost:8000
 .
 ├── index.html    # Static page — p5.js interference-pattern art + sidebar controls; injects _w.js
 ├── _w.js         # Browser-side hidden P2P E2E chat (Gun.js relay, ECDH P-384 + AES-GCM). NOT a Worker.
+├── _headers     # CSP and other security headers (Cloudflare Pages): a new CDN has to be added here too
 ├── favicon.svg
 ├── fonts/       # Lora and Poppins (OFL) + fontes.css
 └── README.md     # This file
@@ -129,6 +130,6 @@ O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async`, 
 - A faixa vive num shadow root fechado, então o CSS desta página não a afeta e ela não afeta a página. É montada sem `innerHTML` e sem cookie.
 - O × esconde a faixa por 3 dias naquele aparelho (`localStorage`).
 - Se o fotos estiver fora do ar, nada aparece e a página segue normal.
-- O site não tem CSP; se ganhar uma, libere `https://fotos.lucafchala.com` em `script-src` e `connect-src`.
+- A CSP do site (`_headers`) libera `https://fotos.lucafchala.com` em `script-src` por causa deste aviso.
 - Para tirar: apague a linha do script.
 - O quadro de todos os sites (quais usam este script e quais usam a versão posta pelo servidor) está no `docs/ALBUM.md` do fotos, "Aviso nos outros sites".
