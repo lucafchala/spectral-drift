@@ -1,8 +1,8 @@
 # spectral-drift
 
-> A generative‑art piece that renders the interference pattern of many drifting wave sources — and, hidden inside the same page, an optional end‑to‑end‑encrypted peer‑to‑peer chat.
+> A generative‑art piece that renders the interference pattern of many drifting wave sources.
 
-**Stack:** static HTML + p5.js (art) + a client‑side crypto/chat script · **Build step:** none · **Backend:** none (peer‑to‑peer)
+**Stack:** static HTML + p5.js · **Build step:** none · **Backend:** none
 
 Loosely part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.com#the-ecosystem); it has its **own** look, not the shared design system.
 
@@ -10,29 +10,21 @@ Loosely part of the [lucafchala.com ecosystem](https://github.com/lucafchala/luc
 
 ## What it is
 
-**One sentence:** `spectral-drift` is a static, single‑page p5.js sketch that visualizes wave interference distorted by an evolving turbulence field, with a concealed, serverless, end‑to‑end‑encrypted chat that activates only on a secret gesture.
+**One sentence:** `spectral-drift` is a static, single‑page p5.js sketch that visualizes wave interference distorted by an evolving turbulence field.
 
-**In a paragraph:** The visible product is generative art. Multiple wave emitters radiate outward; where their fronts align, warm peaks bloom, where they cancel, cool troughs pool, and a slowly‑evolving Perlin‑noise field makes the whole geometry "breathe." A seed fixes the emitter positions, so every seed is a different landscape; sliders control the physics (number of sources, frequency, speed, turbulence, resolution) and you can export a PNG. Bundled in the same file is a second, unrelated feature: a hidden chat (`_w.js`) that, once unlocked, establishes an encrypted peer‑to‑peer channel over public [Gun.js](https://gun.eco) relays. It uses ephemeral ECDH (P‑384) + AES‑GCM with HMAC‑derived, time‑rotating channel IDs; the relays only ever see ciphertext. **It has no relay right now**, so two devices can't connect (see [Relay](#relay)). The art works with the chat code dormant — most visitors will never know it's there.
+**In a paragraph:** Multiple wave emitters radiate outward; where their fronts align, warm peaks bloom, where they cancel, cool troughs pool, and a slowly‑evolving Perlin‑noise field makes the whole geometry "breathe." A seed fixes the emitter positions, so every seed is a different landscape; sliders control the physics (number of sources, frequency, speed, turbulence, resolution) and you can export a PNG.
 
 ---
 
 ## Architecture
 
 ```
-index.html  ──loads──►  p5.js (CDN)            → renders the interference canvas
-            ──loads──►  _w.js (local script)    → dormant until a secret activation gesture
-                              │
-                              └─ on activation: loads Gun.js + QRCode (CDN), then
-                                 ECDH P-384 key exchange → AES-GCM messages over Gun.js relays
-                                 (channel id rotates every 6h via HMAC-SHA256 while nobody has
-                                 joined; msgs expire ~12h)
+index.html  ──loads──►  p5.js (CDN, fixed hash)  → renders the interference canvas
 ```
 
-- **`index.html`** — static page. Inline HTML/CSS/JS plus the p5.js sketch; controls in a sidebar; injects `_w.js` before `</body>`.
-- **`_w.js`** — **runs in the browser**, despite the Worker‑looking filename. It is a self‑invoking script, *not* a Cloudflare Worker (no `export default { fetch }`). It implements the hidden chat entirely client‑side.
-- **No server of its own.** The chat's transport is a Gun.js relay (`_P` in `_w.js`, empty today); message storage is the Gun.js graph (ciphertext only). The room secret is generated client‑side and kept in `localStorage`.
+- **`index.html`**: the whole piece. Inline HTML, CSS and JS, with the p5.js sketch and the controls in a sidebar.
 
-> **Deployment note:** there is **no `wrangler.toml` and no `package.json`** in this repo. It is a pure static site — deploy `index.html`, `_w.js`, `_headers`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages). If you intend the `_w.js` filename to imply a Worker, that wiring does not exist here; treat it as a browser script.
+> **Deployment note:** there is no `wrangler.toml` and no `package.json`. It is a pure static site: deploy `index.html`, `_headers`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages).
 
 ---
 
@@ -54,17 +46,9 @@ Open `index.html`. Use the sidebar to explore (defaults in parentheses):
 
 Plus a color picker, pause/resume, and **export PNG**. Changes made while paused show at once. The art stays in view while the controls scroll, and it starts paused when the system asks for reduced motion.
 
-### The hidden chat (optional)
+### The chat that used to be here
 
-Activated by a deliberate gesture (typing a keyword, or tapping the title repeatedly). Once active it shows an admin panel with a QR/shareable link; opening that link on a second device performs the key exchange and the two peers can exchange end‑to‑end‑encrypted messages. There is no account and no server to sign in to — the link *is* the shared secret. It goes after the `#`, a part of the address browsers don't send to servers. An open window with nobody in it moves to the new channel every 6 hours; a conversation stays where it started. Messages older than ~12 hours are discarded.
-
-Two windows only pair after each proves it holds the same key (a "hello" encrypted for the other), so what an earlier visit left in the room can't take the place of the real peer.
-
-### Relay
-
-Two devices need a [Gun.js relay](https://gun.eco/docs/Installation) to find each other. The two public ones this page used went offline for good (checked on 2026-12-23), and none of the volunteer relays listed by Gun answered. Until there is one, the panel says so.
-
-To bring the chat back, run a relay (`npm i gun@0.2020.1241`, then `new Gun({ web: server })` on any Node host behind HTTPS) and put its address in `_P` at the top of `_w.js`: `['https://relay.example.com/gun']`. The relay sees only ciphertext, channel ids and connection times.
+Until December 2026 the page also hid a peer‑to‑peer chat (`_w.js`, over Gun.js). The public relays it depended on went offline for good, so two devices could no longer meet, and it was removed. Old links to it (`#k=…`) just open the art. The code is in the Git history.
 
 ---
 
@@ -72,7 +56,7 @@ To bring the chat back, run a relay (`npm i gun@0.2020.1241`, then `new Gun({ we
 
 - A modern browser.
 - (Optional) a static server for local preview — `python3 -m http.server`, `npx serve`, or Live Server.
-- Network access to the CDNs/relays the page uses (p5.js; and, only if the chat is activated, Gun.js, QRCode, and the relay). The three scripts are pinned to a version with `integrity`: to update one, change the address and the hash together.
+- Network access to cdnjs, for p5.js. It is pinned to a version with `integrity`: to update it, change the address and the hash together.
 
 There are **no environment variables, secrets, accounts, or bindings.**
 
@@ -83,7 +67,7 @@ git clone https://github.com/lucafchala/spectral-drift.git
 cd spectral-drift
 python3 -m http.server 8000        # open http://localhost:8000
 
-# deploy: copy index.html, _w.js, favicon.svg and fonts/ to any static host (e.g. Cloudflare Pages)
+# deploy: copy index.html, _headers, favicon.svg and fonts/ to any static host (e.g. Cloudflare Pages)
 ```
 
 ---
@@ -92,8 +76,7 @@ python3 -m http.server 8000        # open http://localhost:8000
 
 ```
 .
-├── index.html    # Static page — p5.js interference-pattern art + sidebar controls; injects _w.js
-├── _w.js         # Browser-side hidden P2P E2E chat (Gun.js relay, ECDH P-384 + AES-GCM). NOT a Worker.
+├── index.html    # Static page — p5.js interference-pattern art + sidebar controls
 ├── _headers     # CSP and other security headers (Cloudflare Pages): a new CDN has to be added here too
 ├── favicon.svg
 ├── fonts/       # Lora and Poppins (OFL) + fontes.css
@@ -115,13 +98,12 @@ The warm‑peak / cool‑trough colors double as the art's default peak/trough m
 
 ## Technical decisions
 
-- **Everything client‑side.** The art needs no server, and the chat is deliberately serverless (a Gun.js relay + client crypto) so there's nothing to host, log, or trust beyond the peers themselves.
+- **Everything client‑side.** The art needs no server.
 - **Seed‑driven art.** Fixing emitter positions from a seed makes every render reproducible and shareable by a single number.
-- **One file, two purposes.** The chat is bundled with the art and dormant by default; it costs nothing until the activation gesture loads its dependencies.
 
 ## Status
 
-**Functional as a static page.** The art is self‑contained; the chat needs a Gun.js relay and has none today (see [Relay](#relay)). No deploy config is committed — host the static files anywhere.
+**Working as a static page.** No deploy config is committed: host the static files anywhere.
 
 ## Aviso de lançamento de álbum (fotos)
 
