@@ -1,0 +1,18 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # No script in the HTML (the CSP would silently block it), nothing holding the page, every control wired.
+      - run: node --test tests/*.test.mjs
