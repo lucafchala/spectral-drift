@@ -19,12 +19,14 @@ Loosely part of the [lucafchala.com ecosystem](https://github.com/lucafchala/luc
 ## Architecture
 
 ```
-index.html  ──loads──►  p5.js (CDN, fixed hash)  → renders the interference canvas
+index.html  ──loads──►  app.js  +  p5.js (CDN, fixed hash)  → renders the interference canvas
 ```
 
-- **`index.html`**: the whole piece. Inline HTML, CSS and JS, with the p5.js sketch and the controls in a sidebar.
+- **`index.html`**: the page, its styles and the controls in a sidebar.
+- **`app.js`**: the p5.js sketch and everything the controls do. No script and no `onclick` in the HTML: the CSP (`_headers`) would silently block it.
+- **The page waits for no other site.** Both scripts are `defer`, so the page shows before p5.js (1 MB) arrives: on a simulated slow phone, first paint went from 1.6 s to 0.5 s (24 Dec 2026). A control moved before p5.js arrives keeps its value, and the first drawing already uses it.
 
-> **Deployment note:** there is no `wrangler.toml` and no `package.json`. It is a pure static site: deploy `index.html`, `_headers`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages).
+> **Deployment note:** there is no `wrangler.toml` and no `package.json`. It is a pure static site: deploy `index.html`, `app.js`, `404.html`, `_headers`, `favicon.svg` and `fonts/` to any static host (e.g. Cloudflare Pages).
 
 ---
 
@@ -56,7 +58,7 @@ Until December 2026 the page also hid a peer‑to‑peer chat (`_w.js`, over Gun
 
 - A modern browser.
 - (Optional) a static server for local preview — `python3 -m http.server`, `npx serve`, or Live Server.
-- Network access to cdnjs, for p5.js. It is pinned to a version with `integrity`: to update it, change the address and the hash together.
+- Network access to cdnjs, for p5.js. It is pinned to a version with `integrity`: to update it, change the address and the hash together, and the same address in `_headers`.
 
 There are **no environment variables, secrets, accounts, or bindings.**
 
@@ -67,7 +69,9 @@ git clone https://github.com/lucafchala/spectral-drift.git
 cd spectral-drift
 python3 -m http.server 8000        # open http://localhost:8000
 
-# deploy: copy index.html, _headers, favicon.svg and fonts/ to any static host (e.g. Cloudflare Pages)
+# deploy: copy index.html, app.js, 404.html, _headers, favicon.svg and fonts/ to any static host (e.g. Cloudflare Pages)
+
+node --test tests/*.test.mjs       # no script in the HTML, nothing holding the page, every control wired (also in CI)
 ```
 
 ---
@@ -76,8 +80,11 @@ python3 -m http.server 8000        # open http://localhost:8000
 
 ```
 .
-├── index.html    # Static page — p5.js interference-pattern art + sidebar controls
-├── _headers     # CSP and other security headers (Cloudflare Pages): a new CDN has to be added here too
+├── index.html   # The page: markup, styles, sidebar controls
+├── app.js       # The p5.js sketch and what the controls do
+├── 404.html     # Wrong address. Without it, Cloudflare Pages answers any address with the art and a 200
+├── _headers     # CSP and other security headers (Cloudflare Pages): a new script address has to be added here too
+├── tests/       # node:test, no dependencies
 ├── favicon.svg
 ├── fonts/       # Lora and Poppins (OFL) + fontes.css
 └── README.md     # This file
@@ -107,12 +114,12 @@ The warm‑peak / cool‑trough colors double as the art's default peak/trough m
 
 ## Aviso de lançamento de álbum (fotos)
 
-O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async fetchpriority="high"`, antes do `</body>`). O script já vem com os dados do álbum, não faz outro pedido e **só desenha algo quando o fotos lança um álbum com "Destaque máximo no site"** marcado: uma faixa azul no topo, "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
+O `index.html` pede `https://fotos.lucafchala.com/destaque.js` com um `<link rel="preload">`, e o `app.js` põe o script na página quando ele chega. O script já vem com os dados do álbum, não faz outro pedido e **só desenha algo quando o fotos lança um álbum com "Destaque máximo no site"** marcado: uma faixa azul no topo, "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
 
 - A faixa vive num shadow root fechado, então o CSS desta página não a afeta e ela não afeta a página. É montada sem `innerHTML` e sem cookie.
 - O × esconde a faixa por 3 dias naquele aparelho (`localStorage`).
-- Se o fotos estiver fora do ar, nada aparece e a página segue normal.
-- **O `fetchpriority="high"` é o mesmo dos outros sites, mas aqui não evita o empurrão:** esta página aparece sem esperar por nenhum script, então a faixa entra logo depois do primeiro desenho e empurra o resto 44 px para baixo. Medido em 24/12/2026 num celular lento simulado: uns 5 ms depois, CLS 0,06 (o limite do Google é 0,1), igual com e sem o atributo. No lucafchala.com, no url e no paste, que esperam os próprios scripts, ela já sai no primeiro desenho.
+- **Não pode virar um `<script>` no HTML.** O p5.js só começa no `load` da janela, e um `<script>` segura o `load` até responder: com o fotos demorando 6 s, a arte também demorava 6 s. O `preload` não segura nada. Com o fotos lento ou fora do ar, a arte aparece igual.
+- A faixa entra logo depois do primeiro desenho e empurra o resto 44 px para baixo (CLS 0,06; o limite do Google é 0,1).
 - A CSP do site (`_headers`) libera `https://fotos.lucafchala.com` em `script-src` por causa deste aviso.
-- Para tirar: apague a linha do script.
+- Para tirar: apague a linha do `preload` no `index.html` e o último bloco do `app.js`.
 - O quadro de todos os sites (quais usam este script e quais usam a versão posta pelo servidor) está no `docs/ALBUM.md` do fotos, "Aviso nos outros sites".
