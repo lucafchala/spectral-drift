@@ -226,6 +226,8 @@
 
         .button:hover { background: #e58c6f; transform: translateY(-1px); }
         .button:active { transform: translateY(0); }
+        /* Windows high contrast erases the background: without a border the button reads as loose text. */
+        @media (forced-colors: active) { .button { border: 1px solid; } }
 
         .button.secondary {
             background: var(--anthropic-blue);
