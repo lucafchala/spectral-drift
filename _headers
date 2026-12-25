@@ -1,7 +1,7 @@
 # The page's script and handlers are inline, hence 'unsafe-inline'. p5.js comes from its CDN with a fixed hash
-# (`integrity`); from fotos, only the album notice (destaque.js) and the address it asks.
+# (`integrity`); from fotos, only the album notice (destaque.js).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fotos.lucafchala.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://fotos.lucafchala.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fotos.lucafchala.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
