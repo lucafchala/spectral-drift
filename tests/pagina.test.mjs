@@ -40,3 +40,8 @@ test('every control is wired', () => {
   const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map((m) => m[0].match(/data-action="([^"]+)"/)?.[1]);
   assert.deepEqual(buttons.sort(), actions.sort());
 });
+
+// Without it the page stays on "Initializing wave field…" forever.
+test('without JavaScript, the page says it needs it', () => {
+  assert.match(html, /<noscript><style>#loading-msg \{ display: none; \}<\/style><div class="loading">[^<]*JavaScript/);
+});
