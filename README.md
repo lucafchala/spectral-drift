@@ -112,7 +112,7 @@ O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async fe
 - A faixa vive num shadow root fechado, então o CSS desta página não a afeta e ela não afeta a página. É montada sem `innerHTML` e sem cookie.
 - O × esconde a faixa por 3 dias naquele aparelho (`localStorage`).
 - Se o fotos estiver fora do ar, nada aparece e a página segue normal.
-- **O `fetchpriority="high"` fica:** com ele a faixa já está no primeiro desenho da página; sem ele, num celular lento, chega logo depois e empurra tudo 44 px para baixo.
+- **O `fetchpriority="high"` é o mesmo dos outros sites, mas aqui não evita o empurrão:** esta página aparece sem esperar por nenhum script, então a faixa entra logo depois do primeiro desenho e empurra o resto 44 px para baixo. Medido em 24/12/2026 num celular lento simulado: uns 5 ms depois, CLS 0,06 (o limite do Google é 0,1), igual com e sem o atributo. No lucafchala.com, no url e no paste, que esperam os próprios scripts, ela já sai no primeiro desenho.
 - A CSP do site (`_headers`) libera `https://fotos.lucafchala.com` em `script-src` por causa deste aviso.
 - Para tirar: apague a linha do script.
 - O quadro de todos os sites (quais usam este script e quais usam a versão posta pelo servidor) está no `docs/ALBUM.md` do fotos, "Aviso nos outros sites".
