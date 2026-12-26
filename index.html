@@ -101,6 +101,9 @@
             color: var(--anthropic-dark);
         }
 
+        /* iPhone: a field with text under 16px zooms the whole page in when tapped. */
+        @media (pointer: coarse) { .seed-input { font-size: 16px; } }
+
         .seed-input:focus {
             outline: none;
             border-color: var(--anthropic-orange);
